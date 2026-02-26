@@ -10,7 +10,9 @@ import os
 from ..database import get_db
 from ..schemas.user import TokenData
 
-SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key-change-in-production-please")
+SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key-change-in-production-please")
+if SECRET_KEY == "dev-secret-key-change-in-production-please" and os.getenv("ENV", "development") == "production":
+    raise RuntimeError("SECRET_KEY environment variable must be set in production")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
@@ -17,10 +18,11 @@ def _create_default_admin():
         from .models.user import User
         admin = db.query(User).filter(User.role == "admin").first()
         if not admin:
+            admin_password = os.getenv("ADMIN_PASSWORD", "admin123")
             admin_user = User(
                 username="admin",
                 email="admin@timebank.com",
-                hashed_password=get_password_hash("admin123"),
+                hashed_password=get_password_hash(admin_password),
                 full_name="System Administrator",
                 role="admin",
                 is_active=True,
@@ -44,10 +46,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS middleware - allow all origins in development
+# CORS middleware – restrict origins via environment variable in production
+_raw_origins = os.getenv("ALLOWED_ORIGINS", "*")
+allowed_origins = [o.strip() for o in _raw_origins.split(",")] if _raw_origins != "*" else ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

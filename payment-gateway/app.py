@@ -43,9 +43,14 @@ def charge():
     if not re.match(r"^\d{16}$", card_number.replace(" ", "")):
         return jsonify({"success": False, "message": "Invalid card number (must be 16 digits)"}), 400
 
-    # Validate expiry (MM/YY format)
+    # Validate expiry (MM/YY format) and ensure it's not in the past
     if not re.match(r"^\d{2}/\d{2}$", expiry):
         return jsonify({"success": False, "message": "Invalid expiry format (use MM/YY)"}), 400
+    from datetime import date
+    exp_month, exp_year = int(expiry[:2]), 2000 + int(expiry[3:])
+    today = date.today()
+    if (exp_year, exp_month) < (today.year, today.month):
+        return jsonify({"success": False, "message": "Card has expired"}), 400
 
     # Validate CVV (3-4 digits)
     if not re.match(r"^\d{3,4}$", cvv):
